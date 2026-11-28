@@ -17,7 +17,7 @@ genai = "0.7.2"
 jiff = "0.2"
 jsonwebtoken = { version = "11", features = ["rust_crypto"] }
 percent-encoding = "2"
-rand = "0.9"
+rand = "0.10"
 reqwest = { version = "0.13", default-features = false, features = ["form", "json", "rustls"] }
 rusqlite = { version = "0.40", features = ["bundled"] }
 rusqlite_migration = "2"
