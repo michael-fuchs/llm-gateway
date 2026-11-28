@@ -5,7 +5,7 @@ use std::time::Duration;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use jiff::Timestamp;
-use rand::RngCore;
+use rand::Rng;
 use rusqlite::{OptionalExtension, params};
 use sha2::{Digest, Sha256};
 
