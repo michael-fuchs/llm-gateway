@@ -13,7 +13,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     && strip /out/llm-gateway \
     && install -d -m 700 -o 65532 -g 65532 /out/data
 
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:3ee00291cf386ec52a552e6a858d555debd74776eb4bfa53fa3df2cd6677515e
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:29ee70762214fe8190cea04ef1c0a84a8365879e047ce8f911ae5a5ab2355fa2
 COPY --from=build /out/llm-gateway /usr/local/bin/llm-gateway
 COPY --from=build --chown=65532:65532 /out/data /data
 ENV LLM_GATEWAY_DB=/data/llm-gateway.db \
