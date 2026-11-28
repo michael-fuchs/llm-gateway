@@ -1,6 +1,8 @@
-# Opens pull requests for new base image digests (Dockerfile), Rust
-# dependencies and GitHub Actions. A merged update builds a new image; the
-# server picks it up through server-infra's digest bump.
+# Weekly updates on Monday, one pull request per group. The routine groups
+# (base-images, crates, actions) are merged by dependabot-merge.yml once every
+# check passes; major updates of crates and actions come as their own pull
+# requests and wait for the owner. server-infra picks up the new image on
+# Wednesday.
 version: 2
 updates:
   - package-ecosystem: "docker"
@@ -8,16 +10,27 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    groups:
+      base-images:
+        patterns: ["*"]
   - package-ecosystem: "cargo"
     directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
     groups:
-      cargo-minor-and-patch:
+      crates:
+        patterns: ["*"]
         update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

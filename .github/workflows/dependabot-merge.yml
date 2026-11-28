@@ -1,0 +1,46 @@
+name: Dependabot merge
+
+# Merges Dependabot's routine group pull requests (base-images, crates, actions;
+# see .github/dependabot.yml) once every check on their head commit has passed.
+# Major updates, and any pull request someone else pushed to, stay for the owner.
+# A merge made with GITHUB_TOKEN starts no push workflows, so this job starts the
+# image build on main itself. It checks out no code.
+
+on:
+  workflow_run:
+    workflows: [CI, Image]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: dependabot-merge-${{ github.event.workflow_run.head_branch }}
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      (contains(github.event.workflow_run.head_branch, '/base-images-') ||
+       contains(github.event.workflow_run.head_branch, '/crates-') ||
+       contains(github.event.workflow_run.head_branch, '/actions-'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge when every check has passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          pr="$(gh pr list --head "$BRANCH" --author app/dependabot --state open --json number,headRefOid \
+            --jq ".[] | select(.headRefOid == \"$SHA\") | .number")"
+          if [ -z "$pr" ]; then echo "no open Dependabot pull request at $SHA"; exit 0; fi
+          open="$(gh pr checks "$pr" --json name,bucket --jq '.[] | select(.bucket != "pass" and .bucket != "skipping") | "\(.name): \(.bucket)"')"
+          if [ -n "$open" ]; then printf 'not every check has passed on #%s yet:\n%s\n' "$pr" "$open"; exit 0; fi
+          gh pr merge "$pr" --merge --match-head-commit "$SHA"
+          gh workflow run image.yml --ref main
