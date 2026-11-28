@@ -6,6 +6,8 @@ on:
     tags: ["v*"]
   pull_request:
     paths: [Dockerfile, .dockerignore, Cargo.toml, Cargo.lock, crates/**, .github/workflows/image.yml]
+  # Started by dependabot-merge.yml after it merges: its merge starts no push workflow.
+  workflow_dispatch:
 
 # One build per ref at a time. On main, builds queue instead of cancelling each other,
 # so the latest merge always tags :main last and no push is cut off; GitHub keeps only the
