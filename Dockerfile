@@ -2,7 +2,7 @@
 
 # glibc on purpose: bundled SQLite and rustls build fine on it, and distroless/cc
 # brings the CA certificates needed to reach the provider.
-FROM rust:1-trixie@sha256:53766005847cbe02c3f59bfa49c1c4bb16695f2c9e5829c3d576a15406f5e733 AS build
+FROM rust:1-trixie@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254 AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY crates crates
