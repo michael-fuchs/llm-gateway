@@ -7,6 +7,13 @@ on:
   pull_request:
     paths: [Dockerfile, .dockerignore, Cargo.toml, Cargo.lock, crates/**, .github/workflows/image.yml]
 
+# One build per ref at a time. On main, builds queue instead of cancelling each other,
+# so the latest merge always tags :main last and no push is cut off; GitHub keeps only the
+# newest waiting run. A newer pull-request push cancels the older build.
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   IMAGE: ghcr.io/${{ github.repository }}
 
