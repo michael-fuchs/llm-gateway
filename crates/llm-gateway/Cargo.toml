@@ -14,7 +14,7 @@ axum = "0.8"
 base64 = "0.23.1"
 clap = { version = "4", features = ["derive", "env"] }
 genai = "0.7.2"
-jiff = "0.2"
+jiff = "1.0"
 jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 percent-encoding = "2"
 rand = "0.10"
